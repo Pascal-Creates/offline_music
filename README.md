@@ -16,30 +16,30 @@ A Flutter-based music player for managing and playing locally stored music.
 ## Screenshots
 
 ### Home
-![Home Screen](assets/screenshots/home.jpg)
+<img src="assets/screenshots/home.jpg" alt="Home Screen" width="280">
 
 ### Library
-![Library Screen](assets/screenshots/library.jpg)
+<img src="assets/screenshots/library.jpg" alt="Library Screen" width="280">
 
 ### Player
-![Player Screen](assets/screenshots/player.jpg)
+<img src="assets/screenshots/player.jpg" alt="Player Screen" width="280">
 
 ### Playlists
-![Playlists Screen](assets/screenshots/playlists.jpg)
+<img src="assets/screenshots/playlists.jpg" alt="Playlists Screen" width="280">
 
 ### All Songs
-![All Songs Screen](assets/screenshots/all-songs.jpg)
+<img src="assets/screenshots/all-songs.jpg" alt="All Songs Screen" width="280">
 
 ### Online Search
-![Online Search Screen](assets/screenshots/search.jpg)
+<img src="assets/screenshots/search.jpg" alt="Online Search Screen" width="280">
 
 ## Built With
 
 - Flutter
 - Dart
+- YouTube Data API
 - SQLite (`sqflite`)
 - `just_audio`
-- YouTube Data API
 - `file_picker`
 - `path_provider`
 
