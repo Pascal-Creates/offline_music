@@ -15,23 +15,13 @@ A Flutter-based music player for managing and playing locally stored music.
 
 ## Screenshots
 
-### Home
-<img src="assets/screenshots/home.jpg" alt="Home Screen" width="280">
+| Home | Library | Player |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/home.jpg" width="150" alt="Home Screen"> | <img src="assets/screenshots/library.jpg" width="150" alt="Library Screen"> | <img src="assets/screenshots/player.jpg" width="150" alt="Player Screen"> |
 
-### Library
-<img src="assets/screenshots/library.jpg" alt="Library Screen" width="280">
-
-### Player
-<img src="assets/screenshots/player.jpg" alt="Player Screen" width="280">
-
-### Playlists
-<img src="assets/screenshots/playlists.jpg" alt="Playlists Screen" width="280">
-
-### All Songs
-<img src="assets/screenshots/all-songs.jpg" alt="All Songs Screen" width="280">
-
-### Online Search
-<img src="assets/screenshots/search.jpg" alt="Online Search Screen" width="280">
+| Playlists | All Songs | Online Search |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/playlists.jpg" width="150" alt="Playlists Screen"> | <img src="assets/screenshots/all-songs.jpg" width="150" alt="All Songs Screen"> | <img src="assets/screenshots/online-search.jpg" width="150" alt="Online Search Screen"> |
 
 ## Built With
 
