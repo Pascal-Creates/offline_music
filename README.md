@@ -13,6 +13,16 @@ A Flutter-based music player for managing and playing locally stored music.
 - Generate cover thumbnails
 - Store music and playlist data locally using SQLite
 
+## Project Status
+
+Offline Music is currently under active development.
+
+This repository represents the current development state of the application. Features and functionality may still be incomplete, and changes are expected as development continues.
+
+**Known Limitations:**
+- Online Search may not work reliably in the current version.
+- The download functionality in the Online Search section has not been implemented yet.
+
 ## Screenshots
 
 | Home | Library | Player |
@@ -21,7 +31,9 @@ A Flutter-based music player for managing and playing locally stored music.
 
 | Playlists | All Songs | Online Search |
 |:---:|:---:|:---:|
-| <img src="assets/screenshots/playlists.jpg" width="150" alt="Playlists Screen"> | <img src="assets/screenshots/all-songs.jpg" width="150" alt="All Songs Screen"> | <img src="assets/screenshots/online-search.jpg" width="150" alt="Online Search Screen"> |
+| <img src="assets/screenshots/playlist.jpg" width="150" alt="Playlists Screen"> | <img src="assets/screenshots/all-songs.jpg" width="150" alt="All Songs Screen"> | <img src="assets/screenshots/online-search.jpg" width="150" alt="Online Search Screen"> |
+
+*Note: The screenshots may not reflect the latest version of the application.*
 
 ## Built With
 
@@ -84,12 +96,6 @@ lib/
 ├── widgets/
 └── main.dart
 ```
-
-## Project Status
-
-Offline Music is currently under active development.
-
-This repository represents the current development state of the application. Features and functionality may still be incomplete, and changes are expected as development continues.
 
 ## Contributing
 
