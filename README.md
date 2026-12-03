@@ -15,12 +15,23 @@ A Flutter-based music player for managing and playing locally stored music.
 
 ## Screenshots
 
-<!-- Add application screenshots here -->
+### Home
+![Home Screen](assets/screenshots/home.jpg)
 
-<!-- Example:
-![Home Screen](screenshots/home.png)
-![Player Screen](screenshots/player.png)
--->
+### Library
+![Library Screen](assets/screenshots/library.jpg)
+
+### Player
+![Player Screen](assets/screenshots/player.jpg)
+
+### Playlists
+![Playlists Screen](assets/screenshots/playlists.jpg)
+
+### All Songs
+![All Songs Screen](assets/screenshots/all-songs.jpg)
+
+### Online Search
+![Online Search Screen](assets/screenshots/search.jpg)
 
 ## Built With
 
@@ -45,7 +56,7 @@ A Flutter-based music player for managing and playing locally stored music.
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/offline_music.git
+git clone https://github.com/Pascal-Creates/offline_music.git
 ```
 
 Navigate to the project directory:
@@ -86,9 +97,9 @@ lib/
 
 ## Project Status
 
-Offline Music is currently under development.
+Offline Music is currently under active development.
 
-Features and functionality may change over time.
+This repository represents the current development state of the application. Features and functionality may still be incomplete, and changes are expected as development continues.
 
 ## Contributing
 
