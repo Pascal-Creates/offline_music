@@ -17,7 +17,7 @@ class MiniPlayer extends StatelessWidget {
         final song = controller.currentSong;
         final hasSong = song != null;
 
-        // Prüfen, ob ein Cover vorhanden ist.
+        // Check whether a cover image is available.
         final coverPath = song?.coverPath;
         final hasCover =
             coverPath != null &&
@@ -44,9 +44,9 @@ class MiniPlayer extends StatelessWidget {
                   child: Container(
                     width: 50,
                     height: 50,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
                     child: hasCover
                         ? Image.file(
                             File(coverPath),
@@ -74,7 +74,7 @@ class MiniPlayer extends StatelessWidget {
                       : 'Choose a song from your library',
                 ),
 
-                // Nur mit ausgewähltem Song den Player öffnen.
+                // Open the player only when a song is selected.
                 onTap: hasSong
                     ? () {
                         Navigator.push(

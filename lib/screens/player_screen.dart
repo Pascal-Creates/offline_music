@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'dart:io';
 
 import 'package:offline_music/models/song.dart';
@@ -33,9 +34,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     playerController = PlayerControllerScope.of(context);
     _initialized = true;
 
-    // Nur laden, wenn noch kein passender Song aktiv ist.
-    // So wird die Wiedergabe beim erneuten Öffnen des
-    // PlayerScreens nicht unnötig zurückgesetzt.
+    // Only load the song if the correct one is not already active.
+    // This prevents playback from being unnecessarily reset
+    // when the PlayerScreen is reopened.
     if (playerController.currentSong?.id != widget.song.id) {
       final index = widget.songs.indexWhere(
         (song) => song.id == widget.song.id,
@@ -65,11 +66,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         final isShuffleEnabled = playerController.isShuffleEnabled;
         final isReplayEnabled = playerController.isReplayEnabled;
 
-        // Ziel-Hintergrundfarbe für AppBar und Player.
+        // Determine the target background color for the AppBar and player.
         final backgroundColor =
             coverColor ?? Theme.of(context).scaffoldBackgroundColor;
 
-        // Helligkeit der Ziel-Hintergrundfarbe bestimmen.
+        // Determine the brightness of the target background color.
         final isDark = backgroundColor.computeLuminance() < 0.4;
 
         final buttonIconColor = isDark ? Colors.white : Colors.black;
@@ -91,7 +92,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           builder: (context, animatedColor, child) {
             final color = animatedColor ?? backgroundColor;
 
-            // Textfarbe während der Animation anpassen.
+            // Adjust the text color during the background animation.
             final animatedIsDark = color.computeLuminance() < 0.4;
             final animatedTextColor = animatedIsDark
                 ? Colors.white
@@ -208,8 +209,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                   const SizedBox(height: 10),
 
-                  // Hauptsteuerung: vorheriger Song, zurück,
-                  // Play/Pause, vorwärts und nächster Song.
+                  // Main controls: previous, rewind, play/pause, fast-forward, and next.
                   Row(
                     children: [
                       Expanded(
@@ -289,7 +289,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                   const SizedBox(height: 8),
 
-                  // Shuffle links und Replay rechts unter Play/Pause.
+                  // Shuffle on the left and repeat on the right, below Play/Pause.
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

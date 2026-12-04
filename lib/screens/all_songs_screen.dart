@@ -17,6 +17,7 @@ import 'package:offline_music/controllers/player_controller.dart';
 import 'package:offline_music/widgets/mini_player.dart';
 
 import 'dart:io';
+
 import 'package:path/path.dart' as path;
 
 class AllSongsScreen extends StatefulWidget {
@@ -166,9 +167,8 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
       if (!mounted) return;
 
       if (files.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('No files selected.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('No files selected.')));
         return;
       }
 
@@ -213,9 +213,8 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Mass import failed: $error')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Mass import failed: $error')));
     } finally {
       if (mounted) {
         setState(() {
@@ -339,18 +338,18 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
       await playerController.prepareSongsForDeletion(selectedIds);
 
       for (final id in selectedIds) {
-        // Den vollständigen Song einschließlich Dateipfad ermitteln.
+        // Retrieve the complete song record, including its file path.
         final song = await dataService.getSongById(id);
 
         if (song == null) {
           throw Exception('Song with ID $id was not found.');
         }
 
-        // Die Datei aus dem verwalteten Musikordner löschen.
+        // Delete the file from the managed music directory.
         final musicDirectory = await fileService.getMusicDirectory();
         final file = File(song.filePath);
 
-        // Sicherstellen, dass die Datei direkt im Musikordner liegt.
+        // Ensure that the file is located directly inside the music directory.
         final normalizedDirectory = path.normalize(
           musicDirectory.absolute.path,
         );
@@ -364,7 +363,7 @@ class _AllSongsScreenState extends State<AllSongsScreen> {
           await fileService.deleteFile(file);
         }
 
-        // Erst danach Datenbank und Playlist-Verknüpfungen löschen.
+        // Only then delete the database entry and playlist associations.
         await dataService.deleteSong(id);
         deletedCount++;
       }

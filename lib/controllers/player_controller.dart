@@ -27,7 +27,7 @@ class PlayerController extends ChangeNotifier {
   bool isPlaying = false;
   bool _isChangingSong = false;
 
-  // Identifiziert den jeweils neuesten Ladevorgang.
+  // Identifies the most recent song loading request.
   int _loadRequestId = 0;
 
   String? playbackError;
@@ -83,10 +83,10 @@ class PlayerController extends ChangeNotifier {
       return;
     }
 
-    // Einen neuen Ladevorgang starten und ältere ungültig machen.
+    // Start a new loading request and invalidate previous ones.
     _loadRequestId++;
 
-    // Wiedergabemodi für die neue Wiedergabeliste zurücksetzen.
+    // Reset playback modes for the new playlist.
     isShuffleEnabled = false;
     _originalQueue = null;
     isReplayEnabled = false;
@@ -99,9 +99,9 @@ class PlayerController extends ChangeNotifier {
     await _loadCurrentSong(autoplay: autoplay);
   }
 
-  /// Aktiviert oder deaktiviert Shuffle.
+  /// Enables or disables shuffle mode.
   ///
-  /// Der aktuelle Song bleibt beim Umschalten derselbe.
+  /// The currently playing song remains unchanged when toggling shuffle.
   void toggleShuffle() {
     if (queue.length < 2 || currentIndex < 0 || currentIndex >= queue.length) {
       return;
@@ -111,20 +111,20 @@ class PlayerController extends ChangeNotifier {
     if (current == null) return;
 
     if (!isShuffleEnabled) {
-      // Ursprüngliche Reihenfolge sichern.
+      // Preserve the original queue order.
       _originalQueue = List<Song>.of(queue);
 
-      // Alle Songs außer dem aktuellen Song mischen.
+      // Shuffle all songs except the currently playing one.
       final remainingSongs = List<Song>.of(queue);
       remainingSongs.removeAt(currentIndex);
       remainingSongs.shuffle(Random());
 
-      // Aktuellen Song an den Anfang der Shuffle-Warteschlange setzen.
+      // Place the current song at the beginning of the shuffled queue.
       queue = [current, ...remainingSongs];
       currentIndex = 0;
       isShuffleEnabled = true;
     } else {
-      // Ursprüngliche Reihenfolge wiederherstellen.
+      // Restore the original queue order.
       final originalQueue = _originalQueue;
 
       if (originalQueue != null) {
@@ -145,7 +145,7 @@ class PlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Aktiviert oder deaktiviert die Dauerschleife für den aktuellen Song.
+  /// Enables or disables repeat mode for the current song.
   Future<void> toggleReplay() async {
     final newReplayState = !isReplayEnabled;
 
@@ -157,13 +157,13 @@ class PlayerController extends ChangeNotifier {
       isReplayEnabled = newReplayState;
       notifyListeners();
     } catch (e) {
-      playbackError = 'Replay konnte nicht geändert werden.';
+      playbackError = 'Failed to change repeat mode.';
       notifyListeners();
     }
   }
 
-  // Coverfarbe aus der Datenbank verwenden.
-  // Nur wenn keine Farbe gespeichert ist, das Cover analysieren.
+  // Uses the saved cover color from the database.
+  // If no color is available, extracts the dominant color from the cover.
   Future<void> _updateCoverColor(Song song, int requestId) async {
     if (requestId != _loadRequestId) return;
 
@@ -196,7 +196,7 @@ class PlayerController extends ChangeNotifier {
 
       final color = await _coverService.extractDominantColor(coverFile);
 
-      // Eine verspätete Analyse eines alten Songs ignorieren.
+      // Ignore the result if it belongs to a previously selected song.
       if (requestId != _loadRequestId) return;
 
       currentCoverColor = color;
@@ -223,7 +223,7 @@ class PlayerController extends ChangeNotifier {
     currentSong = song;
     currentCoverColor = null;
 
-    // Coverfarbe unabhängig vom Audio-Ladevorgang aktualisieren.
+    // Update the cover color independently of the audio loading process.
     unawaited(_updateCoverColor(song, requestId));
 
     currentPosition = Duration.zero;
@@ -236,7 +236,7 @@ class PlayerController extends ChangeNotifier {
     try {
       final duration = await _audioService.loadSong(song);
 
-      // Ignorieren, falls inzwischen ein anderer Song angefordert wurde.
+      // Ignore the result if another song has been requested in the meantime.
       if (requestId != _loadRequestId) return;
 
       totalDuration = duration ?? Duration.zero;
@@ -249,7 +249,7 @@ class PlayerController extends ChangeNotifier {
     } catch (e) {
       if (requestId != _loadRequestId) return;
 
-      playbackError = 'Song konnte nicht geladen oder abgespielt werden.';
+      playbackError = 'Failed to load or play the song.';
       isPlaying = false;
     }
 
@@ -268,7 +268,7 @@ class PlayerController extends ChangeNotifier {
         await _audioService.play();
       }
     } catch (e) {
-      playbackError = 'Wiedergabe konnte nicht gestartet werden.';
+      playbackError = 'Failed to start playback.';
       isPlaying = false;
       notifyListeners();
     }
@@ -280,7 +280,7 @@ class PlayerController extends ChangeNotifier {
     try {
       await _audioService.seek(position);
     } catch (e) {
-      playbackError = 'Wiedergabeposition konnte nicht geändert werden.';
+      playbackError = 'Failed to change playback position.';
       notifyListeners();
     }
   }
@@ -324,7 +324,7 @@ class PlayerController extends ChangeNotifier {
     final deletingCurrentSong =
         currentSongId != null && songIds.contains(currentSongId);
 
-    // Laufende Wiedergabe beenden, falls der aktuelle Song gelöscht wird.
+    // Stop playback if the currently playing song is being deleted.
     if (deletingCurrentSong) {
       _loadRequestId++;
       await _audioService.stop();
@@ -337,22 +337,22 @@ class PlayerController extends ChangeNotifier {
       isPlaying = false;
     }
 
-    // Gelöschte Songs aus der Warteschlange entfernen.
+    // Remove deleted songs from the playback queue.
     queue.removeWhere((song) => song.id != null && songIds.contains(song.id));
 
-    // Gelöschte Songs aus der gespeicherten Originalreihenfolge entfernen.
+    // Remove deleted songs from the saved original queue.
     _originalQueue?.removeWhere(
       (song) => song.id != null && songIds.contains(song.id),
     );
 
-    // Den Index des aktuellen Songs aktualisieren.
+    // Update the index of the currently playing song.
     if (currentSong == null) {
       currentIndex = -1;
     } else {
       currentIndex = queue.indexWhere((song) => song.id == currentSong!.id);
     }
 
-    // Shuffle beenden, falls weniger als zwei Songs übrig sind.
+    // Disable shuffle mode if fewer than two songs remain.
     if (queue.length < 2) {
       isShuffleEnabled = false;
       _originalQueue = null;

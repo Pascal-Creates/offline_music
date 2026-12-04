@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'package:flutter/foundation.dart';
@@ -10,12 +11,12 @@ import 'package:palette_generator_plus/palette_generator_plus.dart';
 class CoverService {
   static const String _logTag = '[CoverService]';
 
-  /// Extrahiert einen Frame aus einer Video-Datei
-  /// und gibt ihn als JPEG-Bytes zurück.
+  /// Extracts a frame from a video file
+  /// and returns it as JPEG bytes.
   ///
-  /// Gibt null zurück, wenn die Quelldatei fehlt oder
-  /// keine gültigen Bilddaten erzeugt werden.
-  /// Unerwartete Fehler werden protokolliert und weitergegeben.
+  /// Returns null if the source file is missing or
+  /// no valid image data can be generated.
+  /// Unexpected errors are logged and rethrown.
   Future<Uint8List?> extractCover(
     File videoFile, {
     int timeMs = 1000,
@@ -51,7 +52,7 @@ class CoverService {
         return null;
       }
 
-      // Prüfen, ob die Daten mit der JPEG-Signatur beginnen.
+      // Check whether the data starts with the JPEG signature.
       final isJpeg =
           bytes.length >= 3 &&
           bytes[0] == 0xFF &&
@@ -69,15 +70,15 @@ class CoverService {
         stackTrace: stackTrace,
       );
 
-      // Der aufrufende Import-Code kann den Fehler abfangen.
+      // The calling import code can catch the error.
       rethrow;
     }
   }
 
-  /// Extrahiert einen Frame und speichert ihn als
-  /// temporäre JPEG-Datei.
+  /// Extracts a frame and saves it as a
+  /// temporary JPEG file.
   ///
-  /// Gibt null zurück, wenn kein Cover erzeugt werden konnte.
+  /// Returns null if no cover image could be generated.
   Future<File?> createCoverFile(
     File videoFile, {
     int timeMs = 1000,
@@ -124,11 +125,10 @@ class CoverService {
     }
   }
 
-  /// Ermittelt die dominante Farbe eines vorhandenen Coverbildes.
+  /// Determines the dominant color of an existing cover image.
   ///
-  /// Gibt null zurück, wenn das Bild fehlt oder
-  /// keine dominante Farbe ermittelt werden kann.
-
+  /// Returns null if the image is missing or
+  /// no dominant color can be determined.
   Future<Color?> extractDominantColor(File imageFile) async {
     try {
       if (!await imageFile.exists()) {
@@ -152,7 +152,7 @@ class CoverService {
           .withSaturation((hsl.saturation + 0.20).clamp(0.0, 1.0))
           .toColor();
     } catch (error, stackTrace) {
-      debugPrint('$_logTag Fehler bei der Farbanalyse: $error');
+      debugPrint('$_logTag Error during color analysis: $error');
       debugPrintStack(stackTrace: stackTrace);
       return null;
     }
