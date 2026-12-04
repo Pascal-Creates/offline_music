@@ -4,6 +4,7 @@ import 'package:offline_music/models/playlist.dart';
 import 'package:offline_music/models/song.dart';
 import 'package:offline_music/screens/player_screen.dart';
 import 'package:offline_music/widgets/mini_player.dart';
+
 import 'dart:io';
 
 class PlaylistScreen extends StatefulWidget {
@@ -85,9 +86,8 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
         _originalSongs = [];
       });
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Playlist order saved.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Playlist order saved.')));
     } catch (error) {
       if (!mounted) return;
 
@@ -533,8 +533,6 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
-
-                            // PLAYLIST CONTROLS
 
                             // PLAYLIST CONTROLS
                             Row(
