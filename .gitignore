@@ -46,3 +46,42 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Android local configuration and signing secrets
+**/android/local.properties
+**/android/key.properties
+*.jks
+*.keystore
+
+# iOS dependencies and generated files
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Runner/GeneratedPluginRegistrant.*
+
+# macOS generated files
+**/macos/Pods/
+**/macos/Flutter/ephemeral/
+
+# Windows generated files
+**/windows/flutter/ephemeral/
+**/windows/flutter/generated_plugin_registrant.*
+
+# Linux generated files
+**/linux/flutter/ephemeral/
+**/linux/flutter/generated_plugin_registrant.*
+
+# Generated Flutter files
+.flutter-plugins
+**/generated_plugin_registrant.dart
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
