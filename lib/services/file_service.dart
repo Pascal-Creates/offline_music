@@ -83,19 +83,6 @@ class FileService {
     return files;
   }
 
-  Future<File> saveMusicFile(File file, String fileHash) async {
-    final musicDirectory = await getMusicDirectory();
-
-    final fileExtension = extension(file.path);
-    final fileName = '$fileHash$fileExtension';
-
-    final destinationPath = join(musicDirectory.path, fileName);
-
-    final fileCopy = await file.copy(destinationPath);
-
-    return fileCopy;
-  }
-
   Future<FileSaveResult> saveMusicFileIfAbsent(
     File file,
     String fileHash,
@@ -150,19 +137,6 @@ class FileService {
     await coversDirectory.create(recursive: true);
 
     return coversDirectory;
-  }
-
-  Future<File> saveCoverFile(File file, String fileHash) async {
-    final coversDirectory = await getCoversDirectory();
-
-    final fileExtension = extension(file.path);
-    final fileName = '$fileHash$fileExtension';
-
-    final destinationPath = join(coversDirectory.path, fileName);
-
-    final fileCopy = await file.copy(destinationPath);
-
-    return fileCopy;
   }
 
   Future<FileSaveResult> saveCoverFileIfAbsent(
