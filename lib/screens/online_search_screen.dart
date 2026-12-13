@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:offline_music/widgets/mini_player.dart';
 import 'package:offline_music/models/youtube_search_result.dart';
 import 'package:offline_music/services/youtube_search_service.dart';
+import 'package:offline_music/widgets/mini_player.dart';
 
 class OnlineSearchScreen extends StatefulWidget {
   const OnlineSearchScreen({super.key});
@@ -12,13 +12,14 @@ class OnlineSearchScreen extends StatefulWidget {
 
 class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
   final TextEditingController _searchController = TextEditingController();
-
   final YouTubeSearchService _searchService = YouTubeSearchService();
 
   List<YouTubeSearchResult> _results = [];
+
   bool _isLoading = false;
-  String? _errorMessage;
   bool _hasSearched = false;
+
+  String? _errorMessage;
 
   Future<void> _search() async {
     final query = _searchController.text.trim();
@@ -40,11 +41,14 @@ class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
       setState(() {
         _results = results;
       });
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Search error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Search failed. Please try again.\n$error';
+        _errorMessage = 'Search failed. Please try again.';
       });
     } finally {
       if (mounted) {
@@ -74,28 +78,33 @@ class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
                       width: double.infinity,
                       height: 180,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox(
-                        height: 100,
-                        child: Center(child: Icon(Icons.music_note, size: 48)),
-                      ),
+                      errorBuilder: _buildDialogImageError,
                     ),
                   ),
+
                 const SizedBox(height: 16),
+
                 Text(
                   result.title,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+
                 const SizedBox(height: 8),
+
                 Text(
                   'Channel: ${result.channelTitle}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+
                 const SizedBox(height: 12),
+
                 Text(
                   'Video ID: ${result.videoId}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+
                 const SizedBox(height: 16),
+
                 const Text(
                   'The download option will be available '
                   'once the authorized download source is configured.',
@@ -117,6 +126,108 @@ class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
         );
       },
     );
+  }
+
+  Widget _buildDialogImageError(
+    BuildContext context,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    return const SizedBox(
+      height: 100,
+      child: Center(child: Icon(Icons.music_note, size: 48)),
+    );
+  }
+
+  Widget _buildSearchContent() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return _buildErrorState();
+    }
+
+    if (_results.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    return _buildResultsList();
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+          const SizedBox(height: 12),
+          Text(_errorMessage!, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _isLoading ? null : _search,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try again'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Text(
+        _hasSearched ? 'No results found.' : 'Search for your favorite music.',
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
+  Widget _buildResultsList() {
+    return ListView.separated(
+      itemCount: _results.length,
+      separatorBuilder: (context, index) {
+        return const Divider(height: 20);
+      },
+      itemBuilder: (context, index) {
+        final result = _results[index];
+
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: SizedBox(
+            width: 100,
+            height: 60,
+            child: result.thumbnailUrl != null
+                ? Image.network(
+                    result.thumbnailUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: _buildListImageError,
+                  )
+                : const Icon(Icons.music_note),
+          ),
+          title: Text(
+            result.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            result.channelTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.add_circle_outline),
+          onTap: () => _showSongDetails(result),
+        );
+      },
+    );
+  }
+
+  Widget _buildListImageError(
+    BuildContext context,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    return const Icon(Icons.music_note);
   }
 
   @override
@@ -144,7 +255,7 @@ class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
             TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
+              onSubmitted: (query) => _search(),
               decoration: InputDecoration(
                 hintText: 'Song or artist...',
                 prefixIcon: const Icon(Icons.search),
@@ -162,62 +273,6 @@ class _OnlineSearchScreenState extends State<OnlineSearchScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSearchContent() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (_errorMessage != null) {
-      return Center(child: Text(_errorMessage!, textAlign: TextAlign.center));
-    }
-
-    if (_results.isEmpty) {
-      return Center(
-        child: Text(
-          _hasSearched
-              ? 'No results found.'
-              : 'Search for your favorite music.',
-        ),
-      );
-    }
-
-    return ListView.separated(
-      itemCount: _results.length,
-      separatorBuilder: (_, __) => const Divider(height: 20),
-      itemBuilder: (context, index) {
-        final result = _results[index];
-
-        return ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: SizedBox(
-            width: 100,
-            height: 60,
-            child: result.thumbnailUrl != null
-                ? Image.network(
-                    result.thumbnailUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.music_note),
-                  )
-                : const Icon(Icons.music_note),
-          ),
-          title: Text(
-            result.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            result.channelTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: const Icon(Icons.add_circle_outline),
-
-          onTap: () => _showSongDetails(result),
-        );
-      },
     );
   }
 }
