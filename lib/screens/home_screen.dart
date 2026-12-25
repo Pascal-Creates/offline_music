@@ -1,11 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'package:offline_music/screens/library_screen.dart';
 import 'package:offline_music/screens/online_search_screen.dart';
 import 'package:offline_music/widgets/mini_player.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,7 +53,9 @@ class HomeScreen extends StatelessWidget {
                 elevation: 3,
               ),
             ),
-            SizedBox(height: 10),
+
+            const SizedBox(height: 10),
+
             ElevatedButton.icon(
               onPressed: () {
                 Navigator.push(
@@ -72,6 +81,9 @@ class HomeScreen extends StatelessWidget {
                 elevation: 3,
               ),
             ),
+
+            // Temporary development button.
+            if (kDebugMode) ...[const SizedBox(height: 30)],
           ],
         ),
       ),

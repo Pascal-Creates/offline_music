@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../models/search_exception.dart';
 import '../models/youtube_search_result.dart';
 
 class YouTubeSearchService {
@@ -11,6 +13,8 @@ class YouTubeSearchService {
   final http.Client _client;
 
   static const String _apiKey = 'PLACEHOLDER';
+
+  static const Duration _requestTimeout = Duration(seconds: 15);
 
   Future<List<YouTubeSearchResult>> searchVideos(String query) async {
     final trimmedQuery = query.trim();
@@ -27,24 +31,69 @@ class YouTubeSearchService {
       'key': _apiKey,
     });
 
-    final response = await _client.get(uri);
+    late final http.Response response;
 
-    if (response.statusCode != 200) {
-      throw Exception(
-        'YouTube API error: ${response.statusCode} '
-        '${response.body}',
-      );
+    try {
+      response = await _client.get(uri).timeout(_requestTimeout);
+    } on TimeoutException {
+      throw const SearchTimeoutException();
+    } on http.ClientException {
+      throw const SearchNetworkException();
     }
 
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode != 200) {
+      throw _handleApiError(response);
+    }
 
-    final items = data['items'] as List<dynamic>? ?? [];
+    return _parseSearchResults(response.body);
+  }
 
-    return items
-        .map(
-          (item) => YouTubeSearchResult.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
+  YouTubeApiException _handleApiError(http.Response response) {
+    final statusCode = response.statusCode;
+
+    final message = switch (statusCode) {
+      400 => 'Invalid search request.',
+      401 => 'YouTube API authentication failed.',
+      403 => 'YouTube API access denied or quota exceeded.',
+      404 => 'YouTube API endpoint not found.',
+      429 => 'Too many requests. Please try again later.',
+      >= 500 => 'YouTube server error. Please try again later.',
+      _ => 'YouTube API request failed.',
+    };
+
+    return YouTubeApiException(message, statusCode: statusCode);
+  }
+
+  List<YouTubeSearchResult> _parseSearchResults(String responseBody) {
+    try {
+      final decodedData = jsonDecode(responseBody);
+
+      if (decodedData is! Map<String, dynamic>) {
+        throw const FormatException('Invalid response structure.');
+      }
+
+      final items = decodedData['items'];
+
+      if (items == null) {
+        return [];
+      }
+
+      if (items is! List) {
+        throw const FormatException('Invalid items structure.');
+      }
+
+      return items.map((item) {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('Invalid video item.');
+        }
+
+        return YouTubeSearchResult.fromJson(item);
+      }).toList();
+    } on FormatException {
+      throw const SearchParsingException();
+    } on TypeError {
+      throw const SearchParsingException();
+    }
   }
 
   void dispose() {
